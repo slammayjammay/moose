@@ -1,10 +1,8 @@
 # Moose
 
-Minimal and worse version of KDE Plasma 5's mouse gestures which was
-discontinued in Plasma 6.
-
-Uses [MooseGesture](https://github.com/asweigart/moosegesture) to classify
-mouse movements into a series of cardinal (U,D,L,R) and diagonal (UL,UR,DL,DR)
+Basic mouse gestures in Linux. Uses
+[MooseGesture](https://github.com/asweigart/moosegesture) to classify mouse
+movements into a series of cardinal (U,D,L,R) and diagonal (UL,UR,DL,DR)
 directions, only applicable while middle mouse button is held.
 
 Save specific movements using `./record` or hand-writing them. Then write a
