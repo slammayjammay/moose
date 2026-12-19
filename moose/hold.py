@@ -8,48 +8,14 @@ never decides what the path means.
 Paths are in raw mouse counts, read before the system applies pointer
 acceleration or sensitivity, so acceleration plays no part here. Because of
 that, how far the hand must move to draw a stroke depends on the mouse:
-MooseGesture needs a stroke of MIN_STROKE_LENGTH units (see recognize.py),
+MooseGesture needs a stroke of MIN_STROKE_LENGTH counts (see recognize.py),
 which is a shorter movement on a more sensitive (higher DPI) mouse. If
 strokes turn out too easy to trigger, raise MIN_STROKE_LENGTH or scale the
 path before recognizing it.
 """
 from evdev import ecodes as e
 
-# Shortest distance between recorded points, in mouse counts. MooseGesture
-# reads direction from the line between neighbouring points, and expects them
-# to be spaced like on-screen cursor positions: points much closer than this
-# point every which way from hand wobble, and a single gap as long as a whole
-# stroke is skipped. Spacing by distance keeps the gaps the same at any speed.
-MIN_POINT_DISTANCE = 10
-
-
-class PathBuilder:
-    """The pointer's path during one hold, relative to the press point.
-
-    Movement is always accumulated, but a point is recorded only once the
-    pointer is MIN_POINT_DISTANCE from the last one. The final position is
-    always recorded by finish().
-    """
-
-    def __init__(self):
-        self.x = self.y = 0
-        self.points = [(0, 0)]
-
-    def move(self, dx, dy):
-        self.x += dx
-        self.y += dy
-
-    def sample(self):
-        """Record the current position if it is far enough from the last point."""
-        last_x, last_y = self.points[-1]
-        if (self.x - last_x) ** 2 + (self.y - last_y) ** 2 >= MIN_POINT_DISTANCE ** 2:
-            self.points.append((self.x, self.y))
-
-    def finish(self):
-        """Record the final position and return the complete path."""
-        if (self.x, self.y) != self.points[-1]:
-            self.points.append((self.x, self.y))
-        return self.points
+from moose.path import PathBuilder
 
 
 class HoldTracker:

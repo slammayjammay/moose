@@ -2,6 +2,7 @@
 import argparse
 import logging
 import logging.handlers
+import math
 import signal
 import sys
 from pathlib import Path
@@ -34,11 +35,11 @@ def _parser():
     )
     shared.add_argument("-v", "--verbose", action="store_true", help="log debug detail")
 
-    parser = argparse.ArgumentParser(prog="moose", description="Middle-button mouse gestures.")
+    parser = argparse.ArgumentParser(prog="moose", description="Mouse and touchpad gestures.")
     commands = parser.add_subparsers(title="commands", required=True, metavar="COMMAND")
 
     listen = commands.add_parser(
-        "listen", parents=[shared], help="grab the mice and react to gestures",
+        "listen", parents=[shared], help="watch the mice and touchpads and react to gestures",
     )
     listen.add_argument(
         "--log-file", type=Path, default=paths.log_file(),
@@ -47,8 +48,13 @@ def _parser():
     listen.add_argument(
         "--on-gesture", type=_absolute_path, metavar="SCRIPT",
         help="absolute path of a script to run after every gesture, given it in "
-             "MOOSE_GESTURE, MOOSE_NAME, MOOSE_MATCH and MOOSE_DISTANCE "
+             "MOOSE_GESTURE, MOOSE_NAME, MOOSE_MATCH, MOOSE_DISTANCE and MOOSE_SOURCE "
              f"(default: {paths.hook_file()}, if it exists)",
+    )
+    listen.add_argument(
+        "--touchpad-scale", type=_positive_number, default=1.0, metavar="FACTOR",
+        help="touchpad sensitivity: 2 draws a gesture with half the finger travel, "
+             "0.5 needs twice as much (default: %(default)s)",
     )
     listen.set_defaults(command=_listen)
 
@@ -64,6 +70,16 @@ def _absolute_path(text):
     if not path.is_absolute():
         raise argparse.ArgumentTypeError(f"must be an absolute path, got {text!r}")
     return path
+
+
+def _positive_number(text):
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0
+    if not (value > 0 and math.isfinite(value)):
+        raise argparse.ArgumentTypeError(f"must be a number above 0, got {text!r}")
+    return value
 
 
 def _setup_logging(verbose, log_file=None, quiet=False):
@@ -100,11 +116,11 @@ def _listen(args):
     if hook is not None:
         log.info("running %s after every gesture", hook.path)
 
-    # Turn `kill` into a normal exit, so the mice are released and the socket removed.
+    # Turn `kill` into a normal exit, so the devices are released and the socket removed.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
-        Listener(BindingStore(args.bindings), args.socket, hook).run()
-    except (ipc.AlreadyRunning, devices.NoMiceError) as err:
+        Listener(BindingStore(args.bindings), args.socket, hook, args.touchpad_scale).run()
+    except (ipc.AlreadyRunning, devices.NoDevicesError) as err:
         log.error("%s", err)
         return 1
     except KeyboardInterrupt:

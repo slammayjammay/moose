@@ -45,6 +45,7 @@ Write a script that's called for every mouse movement regardless of whether it
 matches a recording, `~/.config/moose/on-gesture`. Env vars are set for each
 call:
 
+- `MOOSE_SOURCE`: what input drew the shape: `mouse` or `touchpad`
 - `MOOSE_GESTURE`: the movement drawn
 - `MOOSE_MATCH`: the recording it matched if any, otherwise empty
 - `MOOSE_NAME`: the name of the recording it matched if any, otherwise empty

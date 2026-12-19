@@ -7,6 +7,7 @@ waited on or watched. It learns about the gesture from its environment:
     MOOSE_NAME       the name of the binding it matched, e.g. "back"; empty if none
     MOOSE_MATCH      the saved gesture it matched, e.g. "D R UL"; empty if none
     MOOSE_DISTANCE   strokes off from that match, "0" if exact; empty if none
+    MOOSE_SOURCE     what it was drawn with: "mouse" or "touchpad"
 
 For example:
 
@@ -37,14 +38,16 @@ class Hook:
             raise HookError(f"hook {path} is not an executable file")
         self.path = path
 
-    def run(self, gesture, match):
-        """Start the script for gesture and its match (None if unmatched); don't wait."""
+    def run(self, gesture, match, source):
+        """Start the script for gesture, its match (None if unmatched) and the
+        source it was drawn with; don't wait."""
         env = {
             **os.environ,
             "MOOSE_GESTURE": str(gesture),
             "MOOSE_NAME": match.binding.name if match else "",
             "MOOSE_MATCH": str(match.binding.gesture) if match else "",
             "MOOSE_DISTANCE": str(match.distance) if match else "",
+            "MOOSE_SOURCE": source,
         }
         # Start it from a short-lived child, so the script is handed to init,
         # which reaps it when it ends. The child exits at once with 0, or with

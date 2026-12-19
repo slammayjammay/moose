@@ -1,7 +1,7 @@
 Metadata-Version: 2.4
 Name: moose
 Version: 0.1.0
-Summary: Middle-button mouse gestures for Linux
+Summary: Mouse and touchpad gestures for Linux
 Requires-Python: >=3.10
 Requires-Dist: evdev
 Requires-Dist: moosegesture

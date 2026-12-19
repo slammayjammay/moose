@@ -14,7 +14,7 @@ PROMPT = "[s]ave [NAME], [r]etry, [q]uit: "
 def run(store: BindingStore, socket_path):
     """Record until the user saves or quits. Returns an exit status."""
     while True:
-        print("Hold the middle button and draw a gesture (Ctrl+C to quit)...")
+        print("Draw a gesture: hold the middle button, or swipe with three fingers (Ctrl+C to quit)...")
         try:
             gesture = ipc.request_gesture(socket_path)
         except (ipc.ListenerUnavailable, ipc.ListenerBusy) as err:
